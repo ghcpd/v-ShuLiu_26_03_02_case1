@@ -7,7 +7,8 @@ See GitHub Releases:
 # PrettyTable 1.0 - October 4, 2020
 
 - Dropped support for EOL Python 2.4-2.6 and 3.0-3.4.
-- Added support for Python 3.5-3.9.
+- Dropped support for Python 2.7 and Python 3.5 (EOL).
+- Added support for Python 3.6-3.9.
 - Added `del_column(field_name)`.
 - Added `get_csv_string` with `delimiter` option (comma or tab) and optional `header`.
 - Use wcwidth for better wide char support.
