@@ -1,5 +1,8 @@
 # PrettyTable
 
+**Supports Python 3.6 and newer.**
+
+
 [![Jazzband](https://jazzband.co/static/img/badge.svg)](https://jazzband.co/)
 [![PyPI version](https://img.shields.io/pypi/v/prettytable.svg?logo=pypi&logoColor=FFE873)](https://pypi.org/project/prettytable/)
 [![Supported Python versions](https://img.shields.io/pypi/pyversions/prettytable.svg?logo=python&logoColor=FFE873)](https://pypi.org/project/prettytable/)

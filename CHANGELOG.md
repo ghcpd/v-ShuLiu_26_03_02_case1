@@ -1,3 +1,7 @@
+# PrettyTable 1.0.2 - March 2, 2026
+
+- Dropped support for Python 2.7 and Python 3.5; the project now requires Python 3.6 or later.
+
 # PrettyTable 1.0.1 and newer
 
 See GitHub Releases:
