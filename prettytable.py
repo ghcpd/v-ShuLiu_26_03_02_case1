@@ -34,36 +34,30 @@
 
 import copy
 import csv
-import itertools
 import json
 import math
 import random
 import re
-import sys
 import textwrap
+from html import escape
+from html.parser import HTMLParser
+from io import StringIO
+from typing import Any, Iterable, List, Optional, TextIO
 
-import pkg_resources
+try:
+    from importlib.metadata import PackageNotFoundError, version as _pkg_version
+    try:
+        __version__ = _pkg_version(__name__)
+    except PackageNotFoundError:
+        __version__ = "unknown"
+except ImportError:  # Python < 3.8
+    try:
+        import pkg_resources
+        __version__ = pkg_resources.get_distribution(__name__).version
+    except Exception:
+        __version__ = "unknown"
+
 import wcwidth
-
-__version__ = pkg_resources.get_distribution(__name__).version
-py3k = sys.version_info[0] >= 3
-if py3k:
-    unicode = str
-    basestring = str
-    itermap = map
-    iterzip = zip
-    uni_chr = chr
-    from html import escape
-    from html.parser import HTMLParser
-    from io import StringIO
-else:
-    itermap = itertools.imap
-    iterzip = itertools.izip
-    uni_chr = unichr  # noqa: F821
-    from cgi import escape
-
-    from HTMLParser import HTMLParser
-    from StringIO import StringIO
 
 # hrule styles
 FRAME = 0
@@ -89,7 +83,7 @@ def _get_size(text):
     return width, height
 
 
-class PrettyTable(object):
+class PrettyTable:
     def __init__(self, field_names=None, **kwargs):
 
         """Return a new PrettyTable instance
@@ -201,9 +195,9 @@ class PrettyTable(object):
         self._left_padding_width = kwargs["left_padding_width"] or None
         self._right_padding_width = kwargs["right_padding_width"] or None
 
-        self._vertical_char = kwargs["vertical_char"] or self._unicode("|")
-        self._horizontal_char = kwargs["horizontal_char"] or self._unicode("-")
-        self._junction_char = kwargs["junction_char"] or self._unicode("+")
+        self._vertical_char = kwargs["vertical_char"] or "|"
+        self._horizontal_char = kwargs["horizontal_char"] or "-"
+        self._junction_char = kwargs["junction_char"] or "+"
 
         if kwargs["print_empty"] in (True, False):
             self._print_empty = kwargs["print_empty"]
@@ -216,13 +210,6 @@ class PrettyTable(object):
         self._format = kwargs["format"] or False
         self._xhtml = kwargs["xhtml"] or False
         self._attributes = kwargs["attributes"] or {}
-
-    def _unicode(self, value):
-        if not isinstance(value, basestring):
-            value = str(value)
-        if not isinstance(value, unicode):
-            value = unicode(value, self.encoding, "strict")
-        return value
 
     def _justify(self, text, width, align):
         excess = width - _str_block_width(text)
@@ -277,17 +264,8 @@ class PrettyTable(object):
             )
         return new
 
-    if py3k:
-
-        def __str__(self):
-            return self.__unicode__()
-
-    else:
-
-        def __str__(self):
-            return self.__unicode__().encode(self.encoding)
-
-    def __unicode__(self):
+    def __str__(self) -> str:
+        """Return a string representation of the table."""
         return self.get_string()
 
     ##############################
@@ -398,7 +376,7 @@ class PrettyTable(object):
             assert int(val) >= 0
         except AssertionError:
             raise Exception(
-                "Invalid value for {}: {}!".format(name, self._unicode(val))
+                "Invalid value for {}: {}!".format(name, str(val))
             )
 
     def _validate_true_or_false(self, name, val):
@@ -411,7 +389,7 @@ class PrettyTable(object):
         if val == "":
             return
         try:
-            assert type(val) in (str, unicode)
+            assert isinstance(val, str)
             assert val.isdigit()
         except AssertionError:
             raise Exception(
@@ -422,7 +400,7 @@ class PrettyTable(object):
         if val == "":
             return
         try:
-            assert type(val) in (str, unicode)
+            assert isinstance(val, str)
             assert "." in val
             bits = val.split(".")
             assert len(bits) <= 2
@@ -501,7 +479,7 @@ class PrettyTable(object):
 
     @field_names.setter
     def field_names(self, val):
-        val = [self._unicode(x) for x in val]
+        val = [str(x) for x in val]
         self._validate_option("field_names", val)
         old_names = None
         if self._field_names:
@@ -637,7 +615,7 @@ class PrettyTable(object):
 
     @title.setter
     def title(self, val):
-        self._title = self._unicode(val)
+        self._title = str(val)
 
     @property
     def start(self):
@@ -869,7 +847,7 @@ class PrettyTable(object):
 
     @vertical_char.setter
     def vertical_char(self, val):
-        val = self._unicode(val)
+        val = str(val)
         self._validate_option("vertical_char", val)
         self._vertical_char = val
 
@@ -884,7 +862,7 @@ class PrettyTable(object):
 
     @horizontal_char.setter
     def horizontal_char(self, val):
-        val = self._unicode(val)
+        val = str(val)
         self._validate_option("horizontal_char", val)
         self._horizontal_char = val
 
@@ -899,7 +877,7 @@ class PrettyTable(object):
 
     @junction_char.setter
     def junction_char(self, val):
-        val = self._unicode(val)
+        val = str(val)
         self._validate_option("vertical_char", val)
         self._junction_char = val
 
@@ -1055,7 +1033,7 @@ class PrettyTable(object):
     # DATA INPUT METHODS         #
     ##############################
 
-    def add_row(self, row):
+    def add_row(self, row: Iterable) -> None:
 
         """Add a row to the table
 
@@ -1166,10 +1144,10 @@ class PrettyTable(object):
 
     def _format_value(self, field, value):
         if isinstance(value, int) and field in self._int_format:
-            value = self._unicode(("%%%sd" % self._int_format[field]) % value)
+            value = ("%%%sd" % self._int_format[field]) % value
         elif isinstance(value, float) and field in self._float_format:
-            value = self._unicode(("%%%sf" % self._float_format[field]) % value)
-        return self._unicode(value)
+            value = ("%%%sf" % self._float_format[field]) % value
+        return str(value)
 
     def _compute_table_width(self, options):
         table_width = 2 if options["vrules"] in (FRAME, ALL) else 0
@@ -1283,7 +1261,7 @@ class PrettyTable(object):
     # PLAIN TEXT STRING METHODS  #
     ##############################
 
-    def get_string(self, **kwargs):
+    def get_string(self, **kwargs: Any) -> str:
 
         """Return string representation of table in current state.
 
@@ -1358,7 +1336,7 @@ class PrettyTable(object):
                 tmp.extend(line.split("\n"))
             lines = ["|" + line[1:-1] + "|" for line in tmp]
 
-        return self._unicode("\n").join(lines)
+        return "\n".join(lines)
 
     def _stringify_hrule(self, options):
 
@@ -1695,7 +1673,7 @@ class PrettyTable(object):
 
         lines.append("</table>")
 
-        return self._unicode("\n").join(lines)
+        return "\n".join(lines)
 
     def _get_formatted_html_string(self, options):
 
@@ -1784,7 +1762,7 @@ class PrettyTable(object):
             lines.append("    </tr>")
         lines.append("</table>")
 
-        return self._unicode("\n").join(lines)
+        return "\n".join(lines)
 
 
 ##############################
@@ -1801,7 +1779,22 @@ def _str_block_width(val):
 ##############################
 
 
-def from_csv(fp, field_names=None, **kwargs):
+def from_csv(
+    fp: TextIO,
+    field_names: Optional[List[str]] = None,
+    **kwargs: Any,
+) -> "PrettyTable":
+    """Create a PrettyTable from a CSV file-like object.
+
+    Arguments:
+
+    fp - file-like object with CSV data
+    field_names - optional list of field names to use as column headers;
+        if None, the first row of the CSV is used as headers
+    **kwargs - additional keyword arguments forwarded to csv.reader or PrettyTable
+
+    Returns a PrettyTable instance populated with the CSV data.
+    """
     fmtparams = {}
     for param in [
         "delimiter",
@@ -1826,10 +1819,7 @@ def from_csv(fp, field_names=None, **kwargs):
     if field_names:
         table.field_names = field_names
     else:
-        if py3k:
-            table.field_names = [x.strip() for x in next(reader)]
-        else:
-            table.field_names = [x.strip() for x in reader.next()]
+        table.field_names = [x.strip() for x in next(reader)]
 
     for row in reader:
         table.add_row([x.strip() for x in row])

@@ -140,19 +140,11 @@ You can print tables like this to `stdout` or get string representations of them
 
 #### Printing
 
-To print a table in ASCII form, you can just do this:
-
-```python
-print x
-```
-
-in Python 2.x or:
+To print a table, use the standard `print()` function:
 
 ```python
 print(x)
 ```
-
-in Python 3.x.
 
 The old `x.printt()` method from versions 0.5 and earlier has been removed.
 

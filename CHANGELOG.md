@@ -4,6 +4,16 @@ See GitHub Releases:
 
 - https://github.com/jazzband/prettytable/releases
 
+# PrettyTable 1.1 - (unreleased)
+
+- Dropped support for end-of-life Python 2.7 and 3.5.
+- Minimum supported Python version is now 3.6.
+- Removed Python 2/3.5 compatibility shims (`py3k` flag, `_unicode()` helper,
+  `unicode = str`, `basestring = str`, `itertools.imap`/`itertools.izip` aliases,
+  and conditional imports for `HTMLParser`, `StringIO`, and `cgi.escape`).
+- Updated `class PrettyTable(object):` to modern `class PrettyTable:` style.
+- Added type annotations to `add_row`, `get_string`, and `from_csv`.
+
 # PrettyTable 1.0 - October 4, 2020
 
 - Dropped support for EOL Python 2.4-2.6 and 3.0-3.4.
