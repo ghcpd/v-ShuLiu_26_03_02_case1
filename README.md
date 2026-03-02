@@ -11,6 +11,8 @@
 
 ## Installation
 
+**Requires Python 3.6 or newer.**
+
 Install via pip:
 
     python -m pip install -U prettytable
